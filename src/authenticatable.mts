@@ -1,5 +1,6 @@
 import axios, { type AxiosInstance } from "axios";
 import type Homey from "homey/lib/Homey.js";
+import useEtagCache from "./etag-cache.mjs";
 import type { Integer } from "./types.mjs";
 
 const TOKEN_EXPIRY_BUFFER_MS = 60 * 1000; // 1 minute
@@ -28,7 +29,7 @@ export default abstract class Authenticatable {
 	protected async getClient(): Promise<AxiosInstance> {
 		const accessToken = await this.getValidAccessToken();
 
-		return axios.create({
+		const client = axios.create({
 			baseURL: BASE_URL,
 			headers: {
 				"Content-Type": "application/json",
@@ -36,6 +37,10 @@ export default abstract class Authenticatable {
 				"User-Agent": this.getUserAgent(),
 			},
 		});
+
+		useEtagCache(client);
+
+		return client;
 	}
 
 	protected applySettings(tokens: TokensResponse): void {
