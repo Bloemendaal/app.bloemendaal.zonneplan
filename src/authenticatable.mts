@@ -3,7 +3,7 @@ import type Homey from "homey/lib/Homey.js";
 import type { Integer } from "./types.mjs";
 
 const TOKEN_EXPIRY_BUFFER_MS = 60 * 1000; // 1 minute
-export const BASE_URL = "https://app-api.zonneplan.cloud";
+export const BASE_URL = "https://app-api.zonneplan.nl";
 
 export interface TokensResponse {
 	token_type: "Bearer";
