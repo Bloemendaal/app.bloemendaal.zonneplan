@@ -1,6 +1,6 @@
 import type Homey from "homey/lib/Homey.js";
 import Authenticatable from "./authenticatable.mjs";
-import type { DateTimeString, Integer, Response } from "./types.mjs";
+import type { DateTimeString, Integer, Money, Response } from "./types.mjs";
 
 export type TariffGroup = "low" | "normal" | "high";
 
@@ -15,10 +15,8 @@ export interface ConnectionSummary {
 		status_tip: string;
 	};
 	price_per_hour: {
-		/** Price in euro * 10.000.000 */
-		electricity_price: Integer;
-		/** Price in euro * 10.000.000 */
-		electricity_price_excl_tax: Integer;
+		electricity_price: Money;
+		electricity_price_excl_tax: Money;
 		tariff_group: TariffGroup;
 		solar_percentage: Integer;
 		solar_yield: Integer;

@@ -28,9 +28,9 @@ export default class BatteryDevice extends ZonneplanDevice<HomeBatteryContract> 
 
 		await this.setAvailable().catch(this.error);
 		await this.setMeterPower(homeBattery, meta).catch(this.error);
+		await this.setMeterEarned(homeBattery).catch(this.error);
 		await this.setCapabilityValue("measure_power", meta.power_ac);
 		await this.setCapabilityValue("measure_battery", meta.state_of_charge / 10);
-		await this.setCapabilityValue("meter_earned", meta.total_earned / 10000000);
 		await this.setCapabilityValue("meter_cycles", meta.cycle_count);
 	}
 
@@ -62,5 +62,15 @@ export default class BatteryDevice extends ZonneplanDevice<HomeBatteryContract> 
 			await this.setCapabilityValue("meter_power.charged", charged);
 			await this.setCapabilityValue("meter_power.discharged", discharged);
 		}
+	}
+
+	/**
+	 * The API reports costs, so the amount is negated to get the earnings.
+	 */
+	private async setMeterEarned(homeBattery: HomeBattery): Promise<void> {
+		const { chart } = await homeBattery.getAssetCostsCumulative();
+		const { amount } = chart.series.costs.aggregate.sum_asset_costs;
+
+		await this.setCapabilityValue("meter_earned", -amount / 10000000);
 	}
 }

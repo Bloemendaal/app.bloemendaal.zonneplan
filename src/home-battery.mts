@@ -4,6 +4,7 @@ import type {
 	DateString,
 	DateTimeString,
 	Integer,
+	Money,
 	PossiblyUnknownString,
 	Response,
 } from "./types.mjs";
@@ -36,18 +37,24 @@ export interface MeasurementGroup {
 
 export interface HomeBatteryMeta {
 	identifier: string;
+	host_device_model_name: string;
 	first_measured_at: DateTimeString | null;
 	last_measured_at: DateTimeString | null;
 	state_of_charge: Integer;
 	power_ac: Integer;
 	inverter_state: "Operative" | PossiblyUnknownString;
-	battery_state: "Operative" | PossiblyUnknownString;
+	battery_state:
+		| "Charging"
+		| "Discharging"
+		| "Operative"
+		| PossiblyUnknownString;
 	dynamic_charging_enabled: boolean;
 	home_optimization_enabled: boolean;
 	home_optimization_active: boolean;
 	dynamic_load_balancing_enabled: boolean;
 	dynamic_load_balancing_overload_active: boolean;
 	grid_congestion_active: boolean;
+	calibration_active: boolean;
 	manual_control_enabled: boolean;
 	manual_control_state: unknown | null;
 	self_consumption_enabled: boolean;
@@ -55,12 +62,11 @@ export interface HomeBatteryMeta {
 	show_in_contract_screen: boolean;
 	reserve_discharge_cutoff_wh: Integer | null;
 	backup_power_capable: boolean;
-	total_earned: Integer;
-	total_day: Integer;
+	total_day: Money;
 	delivery_day: Integer;
 	production_day: Integer;
-	average_day: Integer;
-	production_month: unknown | null;
+	/** Costs, so earnings are negative */
+	total_month: Money;
 }
 
 export interface HomeBatteryContract
@@ -78,7 +84,7 @@ export interface ChartMeasurementMeta {
 }
 
 export interface ChartMeasurement {
-	value: Integer;
+	value: Money;
 	measured_at: DateTimeString;
 	meta?: ChartMeasurementMeta;
 }
@@ -95,7 +101,38 @@ export interface ChartData {
 	mutable: boolean;
 	type: "days" | "months" | "days_cumulative";
 	measurements: ChartMeasurement[];
-	total: Integer;
+	total: Money;
+}
+
+export interface AssetCosts {
+	/** Costs, so earnings are negative */
+	amount: Money;
+}
+
+export interface AssetCostsCumulativeData {
+	chart: {
+		granularity: "months" | PossiblyUnknownString;
+		range: {
+			start_date: DateTimeString;
+			end_date: DateTimeString;
+		};
+		series: {
+			costs: {
+				/** Running total at the end of each month */
+				data: {
+					date: DateTimeString;
+					asset_costs: AssetCosts;
+				}[];
+				aggregate: {
+					/** Sum since the first measurement */
+					sum_asset_costs: AssetCosts;
+					/** Average per day since the first measurement */
+					average_asset_costs: AssetCosts;
+					sum_flex_costs: AssetCosts;
+				};
+			};
+		};
+	};
 }
 
 export default class HomeBattery extends Authenticatable {
@@ -144,6 +181,16 @@ export default class HomeBattery extends Authenticatable {
 
 		const response = await client.get<Response<ChartData[]>>(
 			`/contracts/${this.contractUuid}/home_battery_installation/charts/days_cumulative?date=${date}`,
+		);
+
+		return response.data.data;
+	}
+
+	public async getAssetCostsCumulative(): Promise<AssetCostsCumulativeData> {
+		const client = await this.getClient();
+
+		const response = await client.get<Response<AssetCostsCumulativeData>>(
+			`/api/contracts/${this.contractUuid}/home-battery/charts/asset-costs-cumulative`,
 		);
 
 		return response.data.data;

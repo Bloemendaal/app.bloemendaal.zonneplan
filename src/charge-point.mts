@@ -5,6 +5,7 @@ import type {
 	DateTimeString,
 	DurationString,
 	Integer,
+	Money,
 	PossiblyUnknownString,
 	Response,
 	TimeString,
@@ -82,14 +83,14 @@ export interface ChargePointMeta {
 	last_measured_at: DateTimeString | null;
 	show_in_contract_screen: boolean;
 	charge_timeline: ChargeTimelineEntry[];
-	session_charging_cost_total: number | null;
-	session_flex_result: number | null;
+	session_charging_cost_total: Money | null;
+	session_flex_result: Money | null;
 	session_charged_energy: number | null;
-	session_average_cost_in_cents: number | null;
-	charging_cost_total: number | null;
-	flex_result: number | null;
+	session_average_cost_in_cents: Money | null;
+	charging_cost_total: Money | null;
+	flex_result: Money | null;
 	charged_energy: number | null;
-	average_cost_in_cents: number | null;
+	average_cost_in_cents: Money | null;
 }
 
 export interface ChargePointContract
@@ -146,9 +147,9 @@ export interface ChartMeasurement {
 	measured_at: DateTimeString;
 	meta: {
 		tariff_group: unknown | null;
-		price: Integer;
-		flex_result: Integer;
-		average_cost_in_cents: Integer;
+		price: Money;
+		flex_result: Money;
+		average_cost_in_cents: Money;
 	};
 }
 
@@ -157,9 +158,9 @@ export interface ChartData {
 	date: DateTimeString;
 	meta: {
 		tariff_group: unknown | null;
-		price: Integer;
-		flex_result: Integer;
-		average_cost_in_cents: Integer;
+		price: Money;
+		flex_result: Money;
+		average_cost_in_cents: Money;
 	};
 	mutable: boolean;
 	type: "days";

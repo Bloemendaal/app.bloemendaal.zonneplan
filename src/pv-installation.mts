@@ -4,6 +4,7 @@ import type {
 	DateString,
 	DateTimeString,
 	Integer,
+	Money,
 	PossiblyUnknownString,
 	Response,
 } from "./types.mjs";
@@ -29,11 +30,11 @@ export interface PvInstallationMeta {
 	expected_surplus_kwh: Integer;
 	power_limit_active: boolean;
 	current_scenario: string | null;
-	total_earned: Integer;
-	total_day: Integer;
+	total_earned: Money;
+	total_day: Money;
 	delivery_day: Integer | null;
 	production_day: Integer | null;
-	average_day: Integer | null;
+	average_day: Money | null;
 	production_month: Integer;
 }
 
@@ -49,7 +50,7 @@ export interface PvMeasurementGroup {
 	group_type: "normal" | PossiblyUnknownString;
 	date: DateTimeString;
 	meta: {
-		total_earned: Integer;
+		total_earned: Money;
 	};
 	mutable: boolean;
 	type: "minutes" | "days" | "months";
