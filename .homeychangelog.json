@@ -55,5 +55,8 @@
 	},
 	"1.2.0": {
 		"en": "Add solar charging settings & schedule resolution support"
+	},
+	"1.2.1": {
+		"en": "Fix authentication, battery earnings & e-tag support"
 	}
 }
